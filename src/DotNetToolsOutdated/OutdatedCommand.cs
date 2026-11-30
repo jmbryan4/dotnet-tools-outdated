@@ -544,7 +544,7 @@ class OutdatedCommand
 							}
 
 							//local package
-							tw.WriteLine($"{outdatedPkg.PackageName.PadRight(maxLocalNameLen)} {(outdatedPkg.CurrentVer ?? "").PadRight(maxLocalInstVerLen)} {outdatedPkg.AvailableVer.PadRight(maxLocalAvailVerLen)} {outdatedPkg.LocalManifestRefInfo.FilePath.PadRight(maxLocalManifestLen)}");
+							tw.WriteLine($"{outdatedPkg.PackageName.PadRight(maxLocalNameLen)} {(outdatedPkg.CurrentVer ?? "").PadRight(maxLocalInstVerLen)} {(outdatedPkg.AvailableVerr ?? "").PadRight(maxLocalAvailVerLen)} {outdatedPkg.LocalManifestRefInfo.FilePath.PadRight(maxLocalManifestLen)}");
 							localOutdated++;
 						}
 						else
