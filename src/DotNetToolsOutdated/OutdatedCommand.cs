@@ -109,17 +109,7 @@ class OutdatedCommand
 			var userProfilePath = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 			GlobalToolsPath = Path.Combine(userProfilePath, $".dotnet{Path.DirectorySeparatorChar}tools{Path.DirectorySeparatorChar}.store");
 		}
-		var dirs = Directory.GetDirectories(GlobalToolsPath);
-		if (dirs != null)
-		{
-			// fetch the package name (1st phase)
-			foreach (var dir in dirs)
-			{
-				var pkgName = Path.GetFileName(dir);
-				if (pkgName.StartsWith(".", StringComparison.Ordinal)) continue;
-				pkgs.Add(new OutdatedResponse() { PackageName = pkgName, Directory = dir });
-			}
-		}
+		pkgs.AddRange(DiscoverGlobalPackages(GlobalToolsPath));
 		for (var i = localPackagesCount; i < pkgs.Count; i++)
 		{
 			// 2nd phase of populating fields for global packages
@@ -268,6 +258,16 @@ class OutdatedCommand
 		}
 
 		return 0;
+	}
+
+	internal static IEnumerable<OutdatedResponse> DiscoverGlobalPackages(string storePath)
+	{
+		foreach (var dir in Directory.GetDirectories(storePath))
+		{
+			var pkgName = Path.GetFileName(dir);
+			if (pkgName.StartsWith(".", StringComparison.Ordinal)) continue;
+			yield return new OutdatedResponse() { PackageName = pkgName, Directory = dir };
+		}
 	}
 
 	private void EnsureBaseAppSettingsFiles()
@@ -477,7 +477,7 @@ class OutdatedCommand
 			: PackageName.Equals(pkg.PackageName, StringComparison.Ordinal) && (OutPkgRegardlessState || pkg.processingResult.ProcessedOkOutdated);
 	}
 
-	private void PrintTable(List<OutdatedResponse> pkgs)
+	internal void PrintTable(List<OutdatedResponse> pkgs)
 	{
 		var maxNameLen = 0;
 		var maxInstVerLen = 0;
@@ -544,7 +544,7 @@ class OutdatedCommand
 							}
 
 							//local package
-							tw.WriteLine($"{outdatedPkg.PackageName.PadRight(maxLocalNameLen)} {(outdatedPkg.CurrentVer ?? "").PadRight(maxLocalInstVerLen)} {(outdatedPkg.AvailableVerr ?? "").PadRight(maxLocalAvailVerLen)} {outdatedPkg.LocalManifestRefInfo.FilePath.PadRight(maxLocalManifestLen)}");
+							tw.WriteLine($"{outdatedPkg.PackageName.PadRight(maxLocalNameLen)} {(outdatedPkg.CurrentVer ?? "").PadRight(maxLocalInstVerLen)} {(outdatedPkg.AvailableVer ?? "").PadRight(maxLocalAvailVerLen)} {outdatedPkg.LocalManifestRefInfo.FilePath.PadRight(maxLocalManifestLen)}");
 							localOutdated++;
 						}
 						else
